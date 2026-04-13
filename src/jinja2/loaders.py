@@ -466,8 +466,10 @@ class DictLoader(BaseLoader):
             list(transforms) if transforms else []
         )
         # Cache transformed sources to avoid re-running the transform
-        # pipeline on every ``get_source`` call.
-        self._source_cache: dict[str, str] = {}
+        # pipeline on every ``get_source`` call.  Each entry stores
+        # ``(raw_source, transformed_source)`` so that mutations to the
+        # underlying mapping are detected and the cache is invalidated.
+        self._source_cache: dict[str, tuple[str, str]] = {}
 
     def _unpack_entry(
         self, entry: "str | tuple[str, dict[str, t.Any]]"
@@ -481,15 +483,24 @@ class DictLoader(BaseLoader):
         """Return the (possibly transformed) source for *template*.
 
         Results are cached so that the transform pipeline is only
-        executed once per template name.
+        executed once per template name.  If the raw source in the
+        mapping has changed the cache entry is invalidated and
+        transforms are re-applied.
         """
-        if template not in self._source_cache:
-            entry = self.mapping[template]
-            source, _ = self._unpack_entry(entry)
-            for transform in self.transforms:
-                source = transform(template, source)
-            self._source_cache[template] = source
-        return self._source_cache[template]
+        entry = self.mapping[template]
+        raw_source, _ = self._unpack_entry(entry)
+
+        cached = self._source_cache.get(template)
+        if cached is not None:
+            cached_raw, cached_transformed = cached
+            if cached_raw == raw_source:
+                return cached_transformed
+
+        source = raw_source
+        for transform in self.transforms:
+            source = transform(template, source)
+        self._source_cache[template] = (raw_source, source)
+        return source
 
     def get_source(
         self, environment: "Environment", template: str
