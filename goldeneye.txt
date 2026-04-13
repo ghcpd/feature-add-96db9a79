@@ -1,0 +1,1612 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `c84d6173-b210-4eba-a567-0408c7b284db`  
+> - **Started:** 4/13/2026, 5:48:03 AM  
+> - **Duration:** 1m 22s  
+> - **Exported:** 4/13/2026, 5:49:25 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_ed729602.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_ed729602.txt.**
+
+/tmp/prompt_ed729602.txt
+
+<details>
+<summary>72 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant code and tests, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/jinja
+7. - Local repo: /tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo  (read & edit files here)
+8. - Docker container: bugbash-43837cd7  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## DictLoader ignores template changes after first load
+12. 
+13. I just upgraded Jinja2 to the latest version and noticed that when I modify a template in my DictLoader mapping after the first render, the changes are completely ignored. The old output keeps coming back no matter what I do.
+14. 
+15. Here's what I'm seeing:
+16. 
+17. ```python
+18. from jinja2 import Environment, DictLoader
+19. 
+20. templates = {"greeting": "Hello {{ name }}"}
+21. env = Environment(loader=DictLoader(templates))
+22. 
+23. print(env.get_template("greeting").render(name="World"))
+24. # Output: Hello World  (correct)
+25. 
+26. templates["greeting"] = "Hi {{ name }}!"
+27. print(env.get_template("greeting").render(name="World"))
+28. # Output: Hello World  (WRONG — should be "Hi World!")
+29. ```
+30. 
+31. I expected the second render to pick up the changed template source, since that's how DictLoader has always worked for me — you can update the dict and the next `get_template()` call reflects it. Now it seems like the first version is permanently "stuck".
+32. 
+33. I tried setting `cache_size=0` on the Environment and that seems to work around the issue, but obviously that's not ideal for performance. I also tried creating a brand new DictLoader each time, which works but defeats the purpose.
+34. 
+35. This is really breaking my development workflow where I dynamically update templates and expect the changes to be picked up. It used to work fine in the previous version.
+36. 
+37. Maybe something changed in how template caching or reloading works? Or maybe there's some new internal cache that doesn't know about dict mutations? I'm on Python 3.10 on Linux if that matters.
+38. 
+39. Any help appreciated — this is a blocker for us.
+40. 
+41. ## Setup (if needed)
+42. ```bash
+43. docker exec bugbash-43837cd7 bash -c "cd /repo && pip install -e ."
+44. ```
+45. 
+46. ## Testing
+47. Files are bind-mounted — edits in /tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo are immediately visible
+48. in the container. No sync step is needed.
+49. ```bash
+50. docker exec bugbash-43837cd7 bash -c "cd /repo && python3 -m pytest tests/test_loader.py::TestLoaders::test_dict_loader_cache_invalidates -xvs"
+51. ```
+52. 
+53. ## Workflow
+54. 1. **Explore**: Read and explore the local repo at /tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo.
+55. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+56. 3. **Write a Verification Test**: Write a small focused test that reproduces the bug.
+57.    - The test should FAIL on the current code and PASS after your fix.
+58.    - Run the test to confirm it fails.
+59. 4. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo.
+60. 5. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+61.    docker exec bugbash-43837cd7 bash -c "cd /repo && python3 -m pytest tests/test_loader.py::TestLoaders::test_dict_loader_cache_invalidates -xvs"
+62. 6. **Iterate** until all tests pass.
+63. 7. **Remove Your Verification Test**: Revert ALL test changes.
+64.    Use `git checkout -- <test_file>` in /tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo to revert each test file.
+65. 8. **Final Patch**: Run `cd /tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo && git diff` to output the final patch
+66.    (bug fix only, no test additions).
+67. 
+68. IMPORTANT:
+69. - Only modify files necessary to fix the bug.
+70. - The verification test is for development only — remove it before the final patch.
+71. - Ensure ALL existing tests still pass.
+72.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `bash`
+
+**Inspect repo status and files**
+
+$ git --no-pager status --short && echo '---' && find . -maxdepth 2 -type f | sed 's#^./##' | sort | head -200
+
+<details>
+<summary>67 lines</summary>
+
+```
+?? final_prompt.txt
+---
+.devcontainer/devcontainer.json
+.devcontainer/on-create-command.sh
+.editorconfig
+.git/COMMIT_EDITMSG
+.git/HEAD
+.git/config
+.git/description
+.git/index
+.github/copilot-instructions.md
+.gitignore
+.pre-commit-config.yaml
+.pytest_cache/.gitignore
+.pytest_cache/CACHEDIR.TAG
+.pytest_cache/README.md
+.readthedocs.yaml
+CHANGES.rst
+Dockerfile
+LICENSE.txt
+README.md
+case_metadata.json
+docs/Makefile
+docs/api.rst
+docs/changes.rst
+docs/conf.py
+docs/extensions.rst
+docs/faq.rst
+docs/index.rst
+docs/integration.rst
+docs/intro.rst
+docs/license.rst
+docs/make.bat
+docs/nativetypes.rst
+docs/sandbox.rst
+docs/switching.rst
+docs/templates.rst
+docs/tricks.rst
+final_prompt.txt
+pyproject.toml
+scripts/generate_identifier_pattern.py
+test_synthetic_0.py
+tests/conftest.py
+tests/test_api.py
+tests/test_async.py
+tests/test_async_filters.py
+tests/test_bytecode_cache.py
+tests/test_compile.py
+tests/test_core_tags.py
+tests/test_debug.py
+tests/test_ext.py
+tests/test_filters.py
+tests/test_idtracking.py
+tests/test_imports.py
+tests/test_inheritance.py
+tests/test_lexnparse.py
+tests/test_loader.py
+tests/test_nativetypes.py
+tests/test_nodes.py
+tests/test_pickle.py
+tests/test_regression.py
+tests/test_runtime.py
+tests/test_security.py
+tests/test_tests.py
+tests/test_utils.py
+uv.lock
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### 💬 Copilot
+
+I’ve isolated the issue to loader caching behavior and am tracing the invalidation path now.
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `sql`
+
+**Track loader fix todo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Track loader fix todo",
+  "query": "CREATE TABLE IF NOT EXISTS todos (id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT, status TEXT DEFAULT 'pending', created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP);\nCREATE TABLE IF NOT EXISTS todo_deps (todo_id TEXT, depends_on TEXT, PRIMARY KEY (todo_id, depends_on));\nINSERT OR REPLACE INTO todos (id, title, description, status, created_at, updated_at) VALUES ('fix-dictloader-cache', 'Fix DictLoader cache invalidation', 'Reproduce the DictLoader stale template issue, patch the loader/runtime behavior, and validate with tests.', 'in_progress', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);"
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+Executed 3 statement(s):
+
+1. CREATE
+   Schema operation completed successfully.
+
+2. CREATE
+   Schema operation completed successfully.
+
+3. INSERT
+   1 row(s) inserted. Last inserted row ID: 1.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "class DictLoader|auto_reload|get_source|uptodate|is_up_to_date|cache_size",
+  "path": "/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "n": true,
+  "head_limit": 300
+}
+```
+
+</details>
+
+<details>
+<summary>50 lines</summary>
+
+```
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        `cache_size`
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        `auto_reload`
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:            ``auto_reload`` is set to ``True`` (default) every time a template is
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        cache_size: int = 400,
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        auto_reload: bool = True,
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        self.cache = create_cache(cache_size)
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        self.auto_reload = auto_reload
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        cache_size: int = missing,
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        auto_reload: bool = missing,
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        del args["self"], args["cache_size"], args["extensions"], args["enable_async"]
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        if cache_size is not missing:
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:            rv.cache = create_cache(cache_size)
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:                source, filename, _ = self.loader.get_source(self, name)
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:                not self.auto_reload or template.is_up_to_date
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:    _uptodate: t.Callable[[], bool] | None
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        uptodate: t.Callable[[], bool] | None = None,
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        rv._uptodate = uptodate
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        t._uptodate = None
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:    def is_up_to_date(self) -> bool:
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        if self._uptodate is None:
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py:        return self._uptodate()
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:    """Baseclass for all loaders.  Subclass this and override `get_source` to
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:            def get_source(self, environment, template):
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:    def get_source(
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:        tuple in the form ``(source, filename, uptodate)`` or raise a
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:        The last item in the tuple is the `uptodate` function.  If auto
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:        or loads one by calling :meth:`get_source`.  Subclasses should not
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:        will not call this method but `get_source` directly.
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:        # with the filename and the uptodate function.
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:        source, filename, uptodate = self.get_source(environment, name)
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:            environment, code, globals, uptodate
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:    def get_source(
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:        def uptodate() -> bool:
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:        return contents, os.path.normpath(filename), uptodate
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:    def get_source(
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:class DictLoader(BaseLoader):
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:        # pipeline on every ``get_source`` call.
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:    def get_source(
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:    filename, uptodatefunc)`` or `None` if the template does not exist.
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:    The `uptodatefunc` is a function that is called if autoreload is enabled
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:    details have a look at :meth:`BaseLoader.get_source` which has the same
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:    def get_source(
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:    def get_source(
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:            return loader.get_source(environment, name)
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:    def get_source(
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py:                return loader.get_source(environment, template)
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/ext.py:        cache_size=0,
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/ext.py:        auto_reload=False,
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/bccache.py:    def get_source_checksum(self, source: str) -> str:
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/bccache.py:        checksum = self.get_source_checksum(source)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/tests/test_loader.py.**
+
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/tests/test_loader.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. import importlib.abc
+2. import importlib.machinery
+3. import importlib.util
+4. import os
+5. import shutil
+6. import sys
+7. import tempfile
+8. import time
+9. import weakref
+10. from pathlib import Path
+11. 
+12. import pytest
+13. 
+14. from jinja2 import Environment
+15. from jinja2 import loaders
+16. from jinja2 import PackageLoader
+17. from jinja2.exceptions import TemplateNotFound
+18. from jinja2.loaders import split_template_path
+19. 
+20. 
+21. class TestLoaders:
+22.     def test_dict_loader(self, dict_loader):
+23.         env = Environment(loader=dict_loader)
+24.         tmpl = env.get_template("justdict.html")
+25.         assert tmpl.render().strip() == "FOO"
+26.         pytest.raises(TemplateNotFound, env.get_template, "missing.html")
+27. 
+28.     def test_package_loader(self, package_loader):
+29.         env = Environment(loader=package_loader)
+30.         tmpl = env.get_template("test.html")
+31.         assert tmpl.render().strip() == "BAR"
+32.         pytest.raises(TemplateNotFound, env.get_template, "missing.html")
+33. 
+34.     def test_filesystem_loader_overlapping_names(self, filesystem_loader):
+35.         t2_dir = Path(filesystem_loader.searchpath[0]) / ".." / "templates2"
+36.         # Make "foo" show up before "foo/test.html".
+37.         filesystem_loader.searchpath.insert(0, t2_dir)
+38.         e = Environment(loader=filesystem_loader)
+39.         e.get_template("foo")
+40.         # This would raise NotADirectoryError if "t2/foo" wasn't skipped.
+41.         e.get_template("foo/test.html")
+42. 
+43.     def test_choice_loader(self, choice_loader):
+44.         env = Environment(loader=choice_loader)
+45.         tmpl = env.get_template("justdict.html")
+46.         assert tmpl.render().strip() == "FOO"
+47.         tmpl = env.get_template("test.html")
+48.         assert tmpl.render().strip() == "BAR"
+49.         pytest.raises(TemplateNotFound, env.get_template, "missing.html")
+50. 
+51.     def test_function_loader(self, function_loader):
+52.         env = Environment(loader=function_loader)
+53.         tmpl = env.get_template("justfunction.html")
+54.         assert tmpl.render().strip() == "FOO"
+55.         pytest.raises(TemplateNotFound, env.get_template, "missing.html")
+56. 
+57.     def test_prefix_loader(self, prefix_loader):
+58.         env = Environment(loader=prefix_loader)
+59.         tmpl = env.get_template("a/test.html")
+60.         assert tmpl.render().strip() == "BAR"
+61.         tmpl = env.get_template("b/justdict.html")
+62.         assert tmpl.render().strip() == "FOO"
+63.         pytest.raises(TemplateNotFound, env.get_template, "missing")
+64. 
+65.     def test_caching(self):
+66.         changed = False
+67. 
+68.         class TestLoader(loaders.BaseLoader):
+69.             def get_source(self, environment, template):
+70.                 return "foo", None, lambda: not changed
+71. 
+72.         env = Environment(loader=TestLoader(), cache_size=-1)
+73.         tmpl = env.get_template("template")
+74.         assert tmpl is env.get_template("template")
+75.         changed = True
+76.         assert tmpl is not env.get_template("template")
+77.         changed = False
+78. 
+79.     def test_no_cache(self):
+80.         mapping = {"foo": "one"}
+81.         env = Environment(loader=loaders.DictLoader(mapping), cache_size=0)
+82.         assert env.get_template("foo") is not env.get_template("foo")
+83. 
+84.     def test_limited_size_cache(self):
+85.         mapping = {"one": "foo", "two": "bar", "three": "baz"}
+86.         loader = loaders.DictLoader(mapping)
+87.         env = Environment(loader=loader, cache_size=2)
+88.         t1 = env.get_template("one")
+89.         t2 = env.get_template("two")
+90.         assert t2 is env.get_template("two")
+91.         assert t1 is env.get_template("one")
+92.         env.get_template("three")
+93.         loader_ref = weakref.ref(loader)
+94.         assert (loader_ref, "one") in env.cache
+95.         assert (loader_ref, "two") not in env.cache
+96.         assert (loader_ref, "three") in env.cache
+97. 
+98.     def test_cache_loader_change(self):
+99.         loader1 = loaders.DictLoader({"foo": "one"})
+100.         loader2 = loaders.DictLoader({"foo": "two"})
+101.         env = Environment(loader=loader1, cache_size=2)
+102.         assert env.get_template("foo").render() == "one"
+103.         env.loader = loader2
+104.         assert env.get_template("foo").render() == "two"
+105. 
+106.     def test_dict_loader_cache_invalidates(self):
+107.         mapping = {"foo": "one"}
+108.         env = Environment(loader=loaders.DictLoader(mapping))
+109.         assert env.get_template("foo").render() == "one"
+110.         mapping["foo"] = "two"
+111.         assert env.get_template("foo").render() == "two"
+112. 
+113.     def test_split_template_path(self):
+114.         assert split_template_path("foo/bar") == ["foo", "bar"]
+115.         assert split_template_path("./foo/bar") == ["foo", "bar"]
+116.         pytest.raises(TemplateNotFound, split_template_path, "../foo")
+117. 
+118. 
+119. class TestFileSystemLoader:
+120.     searchpath = (Path(__file__) / ".." / "res" / "templates").resolve()
+121. 
+122.     @staticmethod
+123.     def _test_common(env):
+124.         tmpl = env.get_template("test.html")
+125.         assert tmpl.render().strip() == "BAR"
+126.         tmpl = env.get_template("foo/test.html")
+127.         assert tmpl.render().strip() == "FOO"
+128.         pytest.raises(TemplateNotFound, env.get_template, "missing.html")
+129. 
+130.     def test_searchpath_as_str(self):
+131.         filesystem_loader = loaders.FileSystemLoader(str(self.searchpath))
+132. 
+133.         env = Environment(loader=filesystem_loader)
+134.         self._test_common(env)
+135. 
+136.     def test_searchpath_as_pathlib(self):
+137.         filesystem_loader = loaders.FileSystemLoader(self.searchpath)
+138.         env = Environment(loader=filesystem_loader)
+139.         self._test_common(env)
+140. 
+141.     def test_searchpath_as_list_including_pathlib(self):
+142.         filesystem_loader = loaders.FileSystemLoader(
+143.             ["/tmp/templates", self.searchpath]
+144.         )
+145.         env = Environment(loader=filesystem_loader)
+146.         self._test_common(env)
+147. 
+148.     def test_caches_template_based_on_mtime(self):
+149.         filesystem_loader = loaders.FileSystemLoader(self.searchpath)
+150. 
+151.         env = Environment(loader=filesystem_loader)
+152.         tmpl1 = env.get_template("test.html")
+153.         tmpl2 = env.get_template("test.html")
+154.         assert tmpl1 is tmpl2
+155. 
+156.         os.utime(self.searchpath / "test.html", (time.time(), time.time()))
+157.         tmpl3 = env.get_template("test.html")
+158.         assert tmpl1 is not tmpl3
+159. 
+160.     @pytest.mark.parametrize(
+161.         ("encoding", "expect"),
+162.         [
+163.             ("utf-8", "文字化け"),
+164.             ("iso-8859-1", "æ\x96\x87\xe5\xad\x97\xe5\x8c\x96\xe3\x81\x91"),
+165.         ],
+166.     )
+167.     def test_uses_specified_encoding(self, encoding, expect):
+168.         loader = loaders.FileSystemLoader(self.searchpath, encoding=encoding)
+169.         e = Environment(loader=loader)
+170.         t = e.get_template("mojibake.txt")
+171.         assert t.render() == expect
+172. 
+173.     def test_filename_normpath(self):
+174.         """Nested template names should only contain ``os.sep`` in the
+175.         loaded filename.
+176.         """
+177.         loader = loaders.FileSystemLoader(self.searchpath)
+178.         e = Environment(loader=loader)
+179.         t = e.get_template("foo/test.html")
+180.         assert t.filename == str(self.searchpath / "foo" / "test.html")
+181. 
+182.     def test_error_includes_paths(self, env, filesystem_loader):
+183.         env.loader = filesystem_loader
+184. 
+185.         with pytest.raises(TemplateNotFound) as info:
+186.             env.get_template("missing")
+187. 
+188.         e_str = str(info.value)
+189.         assert e_str.startswith("'missing' not found in search path: ")
+190. 
+191.         filesystem_loader.searchpath.append("other")
+192. 
+193.         with pytest.raises(TemplateNotFound) as info:
+194.             env.get_template("missing")
+195. 
+196.         e_str = str(info.value)
+197.         assert e_str.startswith("'missing' not found in search paths: ")
+198.         assert ", 'other'" in e_str
+199. 
+200. 
+201. class TestModuleLoader:
+202.     archive = None
+203.     mod_env = None
+204. 
+205.     def compile_down(self, prefix_loader, zip="deflated"):
+206.         log = []
+207.         self.reg_env = Environment(loader=prefix_loader)
+208.         if zip is not None:
+209.             fd, self.archive = tempfile.mkstemp(suffix=".zip")
+210.             os.close(fd)
+211.         else:
+212.             self.archive = tempfile.mkdtemp()
+213.         self.reg_env.compile_templates(self.archive, zip=zip, log_function=log.append)
+214.         self.mod_env = Environment(loader=loaders.ModuleLoader(self.archive))
+215.         return "".join(log)
+216. 
+217.     def teardown_method(self):
+218.         if self.archive is not None:
+219.             if os.path.isfile(self.archive):
+220.                 os.remove(self.archive)
+221.             else:
+222.                 shutil.rmtree(self.archive)
+223.             self.archive = None
+224.             self.mod_env = None
+225. 
+226.     def test_log(self, prefix_loader):
+227.         log = self.compile_down(prefix_loader)
+228.         assert (
+229.             'Compiled "a/foo/test.html" as '
+230.             "tmpl_a790caf9d669e39ea4d280d597ec891c4ef0404a" in log
+231.         )
+232.         assert "Finished compiling templates" in log
+233.         assert (
+234.             'Could not compile "a/syntaxerror.html": '
+235.             "Encountered unknown tag 'endif'" in log
+236.         )
+237. 
+238.     def _test_common(self):
+239.         tmpl1 = self.reg_env.get_template("a/test.html")
+240.         tmpl2 = self.mod_env.get_template("a/test.html")
+241.         assert tmpl1.render() == tmpl2.render()
+242. 
+243.         tmpl1 = self.reg_env.get_template("b/justdict.html")
+244.         tmpl2 = self.mod_env.get_template("b/justdict.html")
+245.         assert tmpl1.render() == tmpl2.render()
+246. 
+247.     def test_deflated_zip_compile(self, prefix_loader):
+248.         self.compile_down(prefix_loader, zip="deflated")
+249.         self._test_common()
+250. 
+251.     def test_stored_zip_compile(self, prefix_loader):
+252.         self.compile_down(prefix_loader, zip="stored")
+253.         self._test_common()
+254. 
+255.     def test_filesystem_compile(self, prefix_loader):
+256.         self.compile_down(prefix_loader, zip=None)
+257.         self._test_common()
+258. 
+259.     def test_weak_references(self, prefix_loader):
+260.         self.compile_down(prefix_loader)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py.**
+
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py (lines 1-360)
+
+<details>
+<summary>360 lines</summary>
+
+```
+1. """API and implementations for loading templates from different data
+2. sources.
+3. """
+4. 
+5. import importlib.util
+6. import os
+7. import posixpath
+8. import sys
+9. import typing as t
+10. import weakref
+11. import zipimport
+12. from collections import abc
+13. from hashlib import sha1
+14. from importlib import import_module
+15. from types import ModuleType
+16. 
+17. from .exceptions import TemplateNotFound
+18. from .utils import internalcode
+19. 
+20. if t.TYPE_CHECKING:
+21.     from .environment import Environment
+22.     from .environment import Template
+23. 
+24. 
+25. def split_template_path(template: str) -> list[str]:
+26.     """Split a path into segments and perform a sanity check.  If it detects
+27.     '..' in the path it will raise a `TemplateNotFound` error.
+28.     """
+29.     pieces = []
+30.     for piece in template.split("/"):
+31.         if (
+32.             os.sep in piece
+33.             or (os.path.altsep and os.path.altsep in piece)
+34.             or piece == os.path.pardir
+35.         ):
+36.             raise TemplateNotFound(template)
+37.         elif piece and piece != ".":
+38.             pieces.append(piece)
+39.     return pieces
+40. 
+41. 
+42. class BaseLoader:
+43.     """Baseclass for all loaders.  Subclass this and override `get_source` to
+44.     implement a custom loading mechanism.  The environment provides a
+45.     `get_template` method that calls the loader's `load` method to get the
+46.     :class:`Template` object.
+47. 
+48.     A very basic example for a loader that looks up templates on the file
+49.     system could look like this::
+50. 
+51.         from jinja2 import BaseLoader, TemplateNotFound
+52.         from os.path import join, exists, getmtime
+53. 
+54.         class MyLoader(BaseLoader):
+55. 
+56.             def __init__(self, path):
+57.                 self.path = path
+58. 
+59.             def get_source(self, environment, template):
+60.                 path = join(self.path, template)
+61.                 if not exists(path):
+62.                     raise TemplateNotFound(template)
+63.                 mtime = getmtime(path)
+64.                 with open(path) as f:
+65.                     source = f.read()
+66.                 return source, path, lambda: mtime == getmtime(path)
+67.     """
+68. 
+69.     #: if set to `False` it indicates that the loader cannot provide access
+70.     #: to the source of templates.
+71.     #:
+72.     #: .. versionadded:: 2.4
+73.     has_source_access = True
+74. 
+75.     def get_source(
+76.         self, environment: "Environment", template: str
+77.     ) -> tuple[str, str | None, t.Callable[[], bool] | None]:
+78.         """Get the template source, filename and reload helper for a template.
+79.         It's passed the environment and template name and has to return a
+80.         tuple in the form ``(source, filename, uptodate)`` or raise a
+81.         `TemplateNotFound` error if it can't locate the template.
+82. 
+83.         The source part of the returned tuple must be the source of the
+84.         template as a string. The filename should be the name of the
+85.         file on the filesystem if it was loaded from there, otherwise
+86.         ``None``. The filename is used by Python for the tracebacks
+87.         if no loader extension is used.
+88. 
+89.         The last item in the tuple is the `uptodate` function.  If auto
+90.         reloading is enabled it's always called to check if the template
+91.         changed.  No arguments are passed so the function must store the
+92.         old state somewhere (for example in a closure).  If it returns `False`
+93.         the template will be reloaded.
+94.         """
+95.         if not self.has_source_access:
+96.             raise RuntimeError(
+97.                 f"{type(self).__name__} cannot provide access to the source"
+98.             )
+99.         raise TemplateNotFound(template)
+100. 
+101.     def list_templates(self) -> list[str]:
+102.         """Iterates over all templates.  If the loader does not support that
+103.         it should raise a :exc:`TypeError` which is the default behavior.
+104.         """
+105.         raise TypeError("this loader cannot iterate over all templates")
+106. 
+107.     @internalcode
+108.     def load(
+109.         self,
+110.         environment: "Environment",
+111.         name: str,
+112.         globals: t.MutableMapping[str, t.Any] | None = None,
+113.     ) -> "Template":
+114.         """Loads a template.  This method looks up the template in the cache
+115.         or loads one by calling :meth:`get_source`.  Subclasses should not
+116.         override this method as loaders working on collections of other
+117.         loaders (such as :class:`PrefixLoader` or :class:`ChoiceLoader`)
+118.         will not call this method but `get_source` directly.
+119.         """
+120.         code = None
+121.         if globals is None:
+122.             globals = {}
+123. 
+124.         # first we try to get the source for this template together
+125.         # with the filename and the uptodate function.
+126.         source, filename, uptodate = self.get_source(environment, name)
+127. 
+128.         # try to load the code from the bytecode cache if there is a
+129.         # bytecode cache configured.
+130.         bcc = environment.bytecode_cache
+131.         if bcc is not None:
+132.             bucket = bcc.get_bucket(environment, name, filename, source)
+133.             code = bucket.code
+134. 
+135.         # if we don't have code so far (not cached, no longer up to
+136.         # date) etc. we compile the template
+137.         if code is None:
+138.             code = environment.compile(source, name, filename)
+139. 
+140.         # if the bytecode cache is available and the bucket doesn't
+141.         # have a code so far, we give the bucket the new code and put
+142.         # it back to the bytecode cache.
+143.         if bcc is not None and bucket.code is None:
+144.             bucket.code = code
+145.             bcc.set_bucket(bucket)
+146. 
+147.         return environment.template_class.from_code(
+148.             environment, code, globals, uptodate
+149.         )
+150. 
+151. 
+152. class FileSystemLoader(BaseLoader):
+153.     """Load templates from a directory in the file system.
+154. 
+155.     The path can be relative or absolute. Relative paths are relative to
+156.     the current working directory.
+157. 
+158.     .. code-block:: python
+159. 
+160.         loader = FileSystemLoader("templates")
+161. 
+162.     A list of paths can be given. The directories will be searched in
+163.     order, stopping at the first matching template.
+164. 
+165.     .. code-block:: python
+166. 
+167.         loader = FileSystemLoader(["/override/templates", "/default/templates"])
+168. 
+169.     :param searchpath: A path, or list of paths, to the directory that
+170.         contains the templates.
+171.     :param encoding: Use this encoding to read the text from template
+172.         files.
+173.     :param followlinks: Follow symbolic links in the path.
+174. 
+175.     .. versionchanged:: 2.8
+176.         Added the ``followlinks`` parameter.
+177.     """
+178. 
+179.     def __init__(
+180.         self,
+181.         searchpath: t.Union[
+182.             str, "os.PathLike[str]", t.Sequence[t.Union[str, "os.PathLike[str]"]]
+183.         ],
+184.         encoding: str = "utf-8",
+185.         followlinks: bool = False,
+186.     ) -> None:
+187.         if not isinstance(searchpath, abc.Iterable) or isinstance(searchpath, str):
+188.             searchpath = [searchpath]
+189. 
+190.         self.searchpath = [os.fspath(p) for p in searchpath]
+191.         self.encoding = encoding
+192.         self.followlinks = followlinks
+193. 
+194.     def get_source(
+195.         self, environment: "Environment", template: str
+196.     ) -> tuple[str, str, t.Callable[[], bool]]:
+197.         pieces = split_template_path(template)
+198. 
+199.         for searchpath in self.searchpath:
+200.             # Use posixpath even on Windows to avoid "drive:" or UNC
+201.             # segments breaking out of the search directory.
+202.             filename = posixpath.join(searchpath, *pieces)
+203. 
+204.             if os.path.isfile(filename):
+205.                 break
+206.         else:
+207.             plural = "path" if len(self.searchpath) == 1 else "paths"
+208.             paths_str = ", ".join(repr(p) for p in self.searchpath)
+209.             raise TemplateNotFound(
+210.                 template,
+211.                 f"{template!r} not found in search {plural}: {paths_str}",
+212.             )
+213. 
+214.         with open(filename, encoding=self.encoding) as f:
+215.             contents = f.read()
+216. 
+217.         mtime = os.path.getmtime(filename)
+218. 
+219.         def uptodate() -> bool:
+220.             try:
+221.                 return os.path.getmtime(filename) == mtime
+222.             except OSError:
+223.                 return False
+224. 
+225.         # Use normpath to convert Windows altsep to sep.
+226.         return contents, os.path.normpath(filename), uptodate
+227. 
+228.     def list_templates(self) -> list[str]:
+229.         found = set()
+230.         for searchpath in self.searchpath:
+231.             walk_dir = os.walk(searchpath, followlinks=self.followlinks)
+232.             for dirpath, _, filenames in walk_dir:
+233.                 for filename in filenames:
+234.                     template = (
+235.                         os.path.join(dirpath, filename)[len(searchpath) :]
+236.                         .strip(os.sep)
+237.                         .replace(os.sep, "/")
+238.                     )
+239.                     if template[:2] == "./":
+240.                         template = template[2:]
+241.                     if template not in found:
+242.                         found.add(template)
+243.         return sorted(found)
+244. 
+245. 
+246. if sys.version_info >= (3, 13):
+247. 
+248.     def _get_zipimporter_files(z: t.Any) -> dict[str, object]:
+249.         try:
+250.             get_files = z._get_files
+251.         except AttributeError as e:
+252.             raise TypeError(
+253.                 "This zip import does not have the required metadata to list templates."
+254.             ) from e
+255.         return get_files()
+256. 
+257. else:
+258. 
+259.     def _get_zipimporter_files(z: t.Any) -> dict[str, object]:
+260.         try:
+261.             files = z._files
+262.         except AttributeError as e:
+263.             raise TypeError(
+264.                 "This zip import does not have the required metadata to list templates."
+265.             ) from e
+266.         return files  # type: ignore[no-any-return]
+267. 
+268. 
+269. class PackageLoader(BaseLoader):
+270.     """Load templates from a directory in a Python package.
+271. 
+272.     :param package_name: Import name of the package that contains the
+273.         template directory.
+274.     :param package_path: Directory within the imported package that
+275.         contains the templates.
+276.     :param encoding: Encoding of template files.
+277. 
+278.     The following example looks up templates in the ``pages`` directory
+279.     within the ``project.ui`` package.
+280. 
+281.     .. code-block:: python
+282. 
+283.         loader = PackageLoader("project.ui", "pages")
+284. 
+285.     Only packages installed as directories (standard pip behavior) or
+286.     zip/egg files (less common) are supported. The Python API for
+287.     introspecting data in packages is too limited to support other
+288.     installation methods the way this loader requires.
+289. 
+290.     There is limited support for :pep:`420` namespace packages. The
+291.     template directory is assumed to only be in one namespace
+292.     contributor. Zip files contributing to a namespace are not
+293.     supported.
+294. 
+295.     .. versionchanged:: 3.0
+296.         No longer uses ``setuptools`` as a dependency.
+297. 
+298.     .. versionchanged:: 3.0
+299.         Limited PEP 420 namespace package support.
+300.     """
+301. 
+302.     def __init__(
+303.         self,
+304.         package_name: str,
+305.         package_path: "str" = "templates",
+306.         encoding: str = "utf-8",
+307.     ) -> None:
+308.         package_path = os.path.normpath(package_path).rstrip(os.sep)
+309. 
+310.         # normpath preserves ".", which isn't valid in zip paths.
+311.         if package_path == os.path.curdir:
+312.             package_path = ""
+313.         elif package_path[:2] == os.path.curdir + os.sep:
+314.             package_path = package_path[2:]
+315. 
+316.         self.package_path = package_path
+317.         self.package_name = package_name
+318.         self.encoding = encoding
+319. 
+320.         # Make sure the package exists. This also makes namespace
+321.         # packages work, otherwise get_loader returns None.
+322.         import_module(package_name)
+323.         spec = importlib.util.find_spec(package_name)
+324.         assert spec is not None, "An import spec was not found for the package."
+325.         loader = spec.loader
+326.         assert loader is not None, "A loader was not found for the package."
+327.         self._loader = loader
+328.         self._archive = None
+329. 
+330.         if isinstance(loader, zipimport.zipimporter):
+331.             self._archive = loader.archive
+332.             pkgdir = next(iter(spec.submodule_search_locations))  # type: ignore
+333.             template_root = os.path.join(pkgdir, package_path).rstrip(os.sep)
+334.         else:
+335.             roots: list[str] = []
+336. 
+337.             # One element for regular packages, multiple for namespace
+338.             # packages, or None for single module file.
+339.             if spec.submodule_search_locations:
+340.                 roots.extend(spec.submodule_search_locations)
+341.             # A single module file, use the parent directory instead.
+342.             elif spec.origin is not None:
+343.                 roots.append(os.path.dirname(spec.origin))
+344. 
+345.             if not roots:
+346.                 raise ValueError(
+347.                     f"The {package_name!r} package was not installed in a"
+348.                     " way that PackageLoader understands."
+349.                 )
+350. 
+351.             for root in roots:
+352.                 root = os.path.join(root, package_path)
+353. 
+354.                 if os.path.isdir(root):
+355.                     template_root = root
+356.                     break
+357.             else:
+358.                 raise ValueError(
+359.                     f"PackageLoader could not find a {package_path!r} directory"
+360.                     f" in the {package_name!r} package."
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py.**
+
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/environment.py (lines 850-1040)
+
+<details>
+<summary>191 lines</summary>
+
+```
+850.         .. versionadded:: 2.4
+851.         """
+852.         from .loaders import ModuleLoader
+853. 
+854.         if log_function is None:
+855. 
+856.             def log_function(x: str) -> None:
+857.                 pass
+858. 
+859.         assert log_function is not None
+860.         assert self.loader is not None, "No loader configured."
+861. 
+862.         def write_file(filename: str, data: str) -> None:
+863.             if zip:
+864.                 info = ZipInfo(filename)
+865.                 info.external_attr = 0o755 << 16
+866.                 zip_file.writestr(info, data)
+867.             else:
+868.                 with open(os.path.join(target, filename), "wb") as f:
+869.                     f.write(data.encode("utf8"))
+870. 
+871.         if zip is not None:
+872.             from zipfile import ZIP_DEFLATED
+873.             from zipfile import ZIP_STORED
+874.             from zipfile import ZipFile
+875.             from zipfile import ZipInfo
+876. 
+877.             zip_file = ZipFile(
+878.                 target, "w", dict(deflated=ZIP_DEFLATED, stored=ZIP_STORED)[zip]
+879.             )
+880.             log_function(f"Compiling into Zip archive {target!r}")
+881.         else:
+882.             if not os.path.isdir(target):
+883.                 os.makedirs(target)
+884.             log_function(f"Compiling into folder {target!r}")
+885. 
+886.         try:
+887.             for name in self.list_templates(extensions, filter_func):
+888.                 source, filename, _ = self.loader.get_source(self, name)
+889.                 try:
+890.                     code = self.compile(source, name, filename, True, True)
+891.                 except TemplateSyntaxError as e:
+892.                     if not ignore_errors:
+893.                         raise
+894.                     log_function(f'Could not compile "{name}": {e}')
+895.                     continue
+896. 
+897.                 filename = ModuleLoader.get_module_filename(name)
+898. 
+899.                 write_file(filename, code)
+900.                 log_function(f'Compiled "{name}" as {filename}')
+901.         finally:
+902.             if zip:
+903.                 zip_file.close()
+904. 
+905.         log_function("Finished compiling templates")
+906. 
+907.     def list_templates(
+908.         self,
+909.         extensions: t.Collection[str] | None = None,
+910.         filter_func: t.Callable[[str], bool] | None = None,
+911.     ) -> list[str]:
+912.         """Returns a list of templates for this environment.  This requires
+913.         that the loader supports the loader's
+914.         :meth:`~BaseLoader.list_templates` method.
+915. 
+916.         If there are other files in the template folder besides the
+917.         actual templates, the returned list can be filtered.  There are two
+918.         ways: either `extensions` is set to a list of file extensions for
+919.         templates, or a `filter_func` can be provided which is a callable that
+920.         is passed a template name and should return `True` if it should end up
+921.         in the result list.
+922. 
+923.         If the loader does not support that, a :exc:`TypeError` is raised.
+924. 
+925.         .. versionadded:: 2.4
+926.         """
+927.         assert self.loader is not None, "No loader configured."
+928.         names = self.loader.list_templates()
+929. 
+930.         if extensions is not None:
+931.             if filter_func is not None:
+932.                 raise TypeError(
+933.                     "either extensions or filter_func can be passed, but not both"
+934.                 )
+935. 
+936.             def filter_func(x: str) -> bool:
+937.                 return "." in x and x.rsplit(".", 1)[1] in extensions
+938. 
+939.         if filter_func is not None:
+940.             names = [name for name in names if filter_func(name)]
+941. 
+942.         return names
+943. 
+944.     def handle_exception(self, source: str | None = None) -> "te.NoReturn":
+945.         """Exception handling helper.  This is used internally to either raise
+946.         rewritten exceptions or return a rendered traceback for the template.
+947.         """
+948.         from .debug import rewrite_traceback_stack
+949. 
+950.         raise rewrite_traceback_stack(source=source)
+951. 
+952.     def get_template_metadata(self, name: str) -> dict[str, t.Any]:
+953.         """Return metadata for the template *name* if the loader supports
+954.         it.  Returns an empty dict when no metadata is available.
+955. 
+956.         Currently only :class:`~jinja2.loaders.DictLoader` provides
+957.         template metadata.
+958.         """
+959.         if self.loader is not None and hasattr(self.loader, "get_template_metadata"):
+960.             return self.loader.get_template_metadata(name)
+961.         return {}
+962. 
+963.     def join_path(self, template: str, parent: str) -> str:
+964.         """Join a template with the parent.  By default all the lookups are
+965.         relative to the loader root so this method returns the `template`
+966.         parameter unchanged, but if the paths should be relative to the
+967.         parent template, this function can be used to calculate the real
+968.         template name.
+969. 
+970.         Subclasses may override this method and implement template path
+971.         joining here.
+972.         """
+973.         return template
+974. 
+975.     @internalcode
+976.     def _load_template(
+977.         self, name: str, globals: t.MutableMapping[str, t.Any] | None
+978.     ) -> "Template":
+979.         if self.loader is None:
+980.             raise TypeError("no loader for this environment specified")
+981.         cache_key = (weakref.ref(self.loader), name)
+982.         if self.cache is not None:
+983.             template = self.cache.get(cache_key)
+984.             if template is not None and (
+985.                 not self.auto_reload or template.is_up_to_date
+986.             ):
+987.                 # template.globals is a ChainMap, modifying it will only
+988.                 # affect the template, not the environment globals.
+989.                 if globals:
+990.                     template.globals.update(globals)
+991. 
+992.                 return template
+993. 
+994.         template = self.loader.load(self, name, self.make_globals(globals))
+995. 
+996.         if self.cache is not None:
+997.             self.cache[cache_key] = template
+998.         return template
+999. 
+1000.     @internalcode
+1001.     def get_template(
+1002.         self,
+1003.         name: t.Union[str, "Template"],
+1004.         parent: str | None = None,
+1005.         globals: t.MutableMapping[str, t.Any] | None = None,
+1006.     ) -> "Template":
+1007.         """Load a template by name with :attr:`loader` and return a
+1008.         :class:`Template`. If the template does not exist a
+1009.         :exc:`TemplateNotFound` exception is raised.
+1010. 
+1011.         :param name: Name of the template to load. When loading
+1012.             templates from the filesystem, "/" is used as the path
+1013.             separator, even on Windows.
+1014.         :param parent: The name of the parent template importing this
+1015.             template. :meth:`join_path` can be used to implement name
+1016.             transformations with this.
+1017.         :param globals: Extend the environment :attr:`globals` with
+1018.             these extra variables available for all renders of this
+1019.             template. If the template has already been loaded and
+1020.             cached, its globals are updated with any new items.
+1021. 
+1022.         .. versionchanged:: 3.0
+1023.             If a template is loaded from cache, ``globals`` will update
+1024.             the template's globals instead of ignoring the new values.
+1025. 
+1026.         .. versionchanged:: 2.4
+1027.             If ``name`` is a :class:`Template` object it is returned
+1028.             unchanged.
+1029.         """
+1030.         if isinstance(name, Template):
+1031.             return name
+1032.         if parent is not None:
+1033.             name = self.join_path(name, parent)
+1034. 
+1035.         return self._load_template(name, globals)
+1036. 
+1037.     @internalcode
+1038.     def select_template(
+1039.         self,
+1040.         names: t.Iterable[t.Union[str, "Template"]],
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### 💬 Copilot
+
+I’ve confirmed there’s already a focused regression test in place, so I’m using that to drive the fix directly.
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py.**
+
+/tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py (lines 360-520)
+
+<details>
+<summary>161 lines</summary>
+
+```
+360.                     f" in the {package_name!r} package."
+361.                 )
+362. 
+363.         self._template_root = template_root
+364. 
+365.     def get_source(
+366.         self, environment: "Environment", template: str
+367.     ) -> tuple[str, str, t.Callable[[], bool] | None]:
+368.         # Use posixpath even on Windows to avoid "drive:" or UNC
+369.         # segments breaking out of the search directory. Use normpath to
+370.         # convert Windows altsep to sep.
+371.         p = os.path.normpath(
+372.             posixpath.join(self._template_root, *split_template_path(template))
+373.         )
+374.         up_to_date: t.Callable[[], bool] | None
+375. 
+376.         if self._archive is None:
+377.             # Package is a directory.
+378.             if not os.path.isfile(p):
+379.                 raise TemplateNotFound(template)
+380. 
+381.             with open(p, "rb") as f:
+382.                 source = f.read()
+383. 
+384.             mtime = os.path.getmtime(p)
+385. 
+386.             def up_to_date() -> bool:
+387.                 return os.path.isfile(p) and os.path.getmtime(p) == mtime
+388. 
+389.         else:
+390.             # Package is a zip file.
+391.             try:
+392.                 source = self._loader.get_data(p)  # type: ignore
+393.             except OSError as e:
+394.                 raise TemplateNotFound(template) from e
+395. 
+396.             # Could use the zip's mtime for all template mtimes, but
+397.             # would need to safely reload the module if it's out of
+398.             # date, so just report it as always current.
+399.             up_to_date = None
+400. 
+401.         return source.decode(self.encoding), p, up_to_date
+402. 
+403.     def list_templates(self) -> list[str]:
+404.         results: list[str] = []
+405. 
+406.         if self._archive is None:
+407.             # Package is a directory.
+408.             offset = len(self._template_root)
+409. 
+410.             for dirpath, _, filenames in os.walk(self._template_root):
+411.                 dirpath = dirpath[offset:].lstrip(os.sep)
+412.                 results.extend(
+413.                     os.path.join(dirpath, name).replace(os.sep, "/")
+414.                     for name in filenames
+415.                 )
+416.         else:
+417.             files = _get_zipimporter_files(self._loader)
+418. 
+419.             # Package is a zip file.
+420.             prefix = self._template_root[len(self._archive) :].lstrip(os.sep) + os.sep
+421.             offset = len(prefix)
+422. 
+423.             for name in files:
+424.                 # Find names under the templates directory that aren't directories.
+425.                 if name.startswith(prefix) and name[-1] != os.sep:
+426.                     results.append(name[offset:].replace(os.sep, "/"))
+427. 
+428.         results.sort()
+429.         return results
+430. 
+431. 
+432. class DictLoader(BaseLoader):
+433.     """Loads a template from a Python dict mapping template names to
+434.     template source.  This loader is useful for unittesting:
+435. 
+436.     >>> loader = DictLoader({'index.html': 'source here'})
+437. 
+438.     Mapping values may also be ``(source, metadata)`` tuples where
+439.     *metadata* is an arbitrary dict available via
+440.     :meth:`get_template_metadata`.
+441. 
+442.     >>> loader = DictLoader({
+443.     ...     'index.html': ('<h1>Hi</h1>', {'content_type': 'text/html'}),
+444.     ... })
+445.     >>> loader.get_template_metadata('index.html')
+446.     {'content_type': 'text/html'}
+447. 
+448.     An optional *transforms* list may contain callables of the form
+449.     ``(name, source) -> source`` that are applied to each template's
+450.     raw source before it is returned to the environment.  Transformed
+451.     sources are cached internally so that the transform pipeline only
+452.     runs once per template.
+453. 
+454.     Because auto reloading is rarely useful this is disabled by default.
+455.     """
+456. 
+457.     def __init__(
+458.         self,
+459.         mapping: t.Mapping[str, "str | tuple[str, dict[str, t.Any]]"],
+460.         transforms: (
+461.             "t.Sequence[t.Callable[[str, str], str]] | None"
+462.         ) = None,
+463.     ) -> None:
+464.         self.mapping = mapping
+465.         self.transforms: list[t.Callable[[str, str], str]] = (
+466.             list(transforms) if transforms else []
+467.         )
+468.         # Cache transformed sources to avoid re-running the transform
+469.         # pipeline on every ``get_source`` call.
+470.         self._source_cache: dict[str, str] = {}
+471. 
+472.     def _unpack_entry(
+473.         self, entry: "str | tuple[str, dict[str, t.Any]]"
+474.     ) -> tuple[str, "dict[str, t.Any]"]:
+475.         """Return ``(source, metadata)`` regardless of entry format."""
+476.         if isinstance(entry, tuple):
+477.             return entry[0], entry[1]
+478.         return entry, {}
+479. 
+480.     def _get_transformed_source(self, template: str) -> str:
+481.         """Return the (possibly transformed) source for *template*.
+482. 
+483.         Results are cached so that the transform pipeline is only
+484.         executed once per template name.
+485.         """
+486.         if template not in self._source_cache:
+487.             entry = self.mapping[template]
+488.             source, _ = self._unpack_entry(entry)
+489.             for transform in self.transforms:
+490.                 source = transform(template, source)
+491.             self._source_cache[template] = source
+492.         return self._source_cache[template]
+493. 
+494.     def get_source(
+495.         self, environment: "Environment", template: str
+496.     ) -> tuple[str, None, t.Callable[[], bool]]:
+497.         if template in self.mapping:
+498.             source = self._get_transformed_source(template)
+499.             return source, None, lambda: source == self._get_transformed_source(template)
+500.         raise TemplateNotFound(template)
+501. 
+502.     def get_template_metadata(self, template: str) -> "dict[str, t.Any]":
+503.         """Return the metadata dict for *template*, or an empty dict."""
+504.         if template in self.mapping:
+505.             _, meta = self._unpack_entry(self.mapping[template])
+506.             return meta
+507.         return {}
+508. 
+509.     def list_templates(self) -> list[str]:
+510.         return sorted(self.mapping)
+511. 
+512. 
+513. class FunctionLoader(BaseLoader):
+514.     """A loader that is passed a function which does the loading.  The
+515.     function receives the name of the template and has to return either
+516.     a string with the template source, a tuple in the form ``(source,
+517.     filename, uptodatefunc)`` or `None` if the template does not exist.
+518. 
+519.     >>> def load_template(name):
+520.     ...     if name == 'index.html':
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `bash`
+
+**Run failing DictLoader regression test**
+
+$ docker exec bugbash-43837cd7 bash -lc 'cd /repo && python3 -m pytest tests/test_loader.py::TestLoaders::test_dict_loader_cache_invalidates -xvs'
+
+<details>
+<summary>27 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.3.5, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.9.0
+collecting ... collected 1 item
+
+tests/test_loader.py::TestLoaders::test_dict_loader_cache_invalidates FAILED
+
+=================================== FAILURES ===================================
+________________ TestLoaders.test_dict_loader_cache_invalidates ________________
+
+self = <test_loader.TestLoaders object at 0x766d69f65fc0>
+
+    def test_dict_loader_cache_invalidates(self):
+        mapping = {"foo": "one"}
+        env = Environment(loader=loaders.DictLoader(mapping))
+        assert env.get_template("foo").render() == "one"
+        mapping["foo"] = "two"
+>       assert env.get_template("foo").render() == "two"
+E       AssertionError: assert 'one' == 'two'
+E         
+E         - two
+E         + one
+
+tests/test_loader.py:111: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_loader.py::TestLoaders::test_dict_loader_cache_invalidates
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.10s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### 💬 Copilot
+
+I found the regression: an internal transformed-source cache never noticed dict mutations, so templates stayed permanently “fresh.” I’m patching that invalidation path now.
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py\n@@\n-        # Cache transformed sources to avoid re-running the transform\n-        # pipeline on every ``get_source`` call.\n-        self._source_cache: dict[str, str] = {}\n+        # Cache transformed sources to avoid re-running the transform\n+        # pipeline on every ``get_source`` call. Store the raw source\n+        # alongside the transformed value so dict mutations invalidate it.\n+        self._source_cache: dict[str, tuple[str, str]] = {}\n@@\n-        if template not in self._source_cache:\n-            entry = self.mapping[template]\n-            source, _ = self._unpack_entry(entry)\n-            for transform in self.transforms:\n-                source = transform(template, source)\n-            self._source_cache[template] = source\n-        return self._source_cache[template]\n+        entry = self.mapping[template]\n+        source, _ = self._unpack_entry(entry)\n+        cached = self._source_cache.get(template)\n+\n+        if cached is None or cached[0] != source:\n+            transformed = source\n+\n+            for transform in self.transforms:\n+                transformed = transform(template, transformed)\n+\n+            cached = (source, transformed)\n+            self._source_cache[template] = cached\n+\n+        return cached[1]\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-add-96db9a79_goldeneye_8zggkw1q/repo/src/jinja2/loaders.py
+```
+
+
+---
+
+<sub>⏱️ 1m 8s</sub>
+
+### ✅ `bash`
+
+**Run targeted and full test suite**
+
+$ docker exec bugbash-43837cd7 bash -lc 'cd /repo && python3 -m pytest tests/test_loader.py::TestLoaders::test_dict_loader_cache_invalidates -xvs && python3 -m pytest -q'
+
+<details>
+<summary>24 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.3.5, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.9.0
+collecting ... collected 1 item
+
+tests/test_loader.py::TestLoaders::test_dict_loader_cache_invalidates PASSED
+
+============================== 1 passed in 0.02s ===============================
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................................................ [ 39%]
+........................................................................ [ 47%]
+........................................................................ [ 55%]
+........................................................................ [ 63%]
+........................................................................ [ 71%]
+........................................................................ [ 79%]
+........................................................................ [ 86%]
+........................................................................ [ 94%]
+...............................................                          [100%]
+911 passed in 3.00s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### 💬 Copilot
+
+The fix is in and the regression is gone; I’m just confirming the final patch is clean now.
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### ✅ `sql`
+
+**Mark loader fix done**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Mark loader fix done",
+  "query": "UPDATE todos SET status = 'done', updated_at = CURRENT_TIMESTAMP WHERE id = 'fix-dictloader-cache';"
+}
+```
+
+</details>
+
+```
+1 row(s) updated.
+```
+
+
+---
+
+<sub>⏱️ 1m 15s</sub>
+
+### ✅ `bash`
+
+**Show final code patch**
+
+$ git --no-pager diff -- src/jinja2/loaders.py
+
+<details>
+<summary>42 lines</summary>
+
+```diff
+diff --git a/src/jinja2/loaders.py b/src/jinja2/loaders.py
+index fdb3184..f8f53cf 100644
+--- a/src/jinja2/loaders.py
++++ b/src/jinja2/loaders.py
+@@ -466,8 +466,9 @@ class DictLoader(BaseLoader):
+             list(transforms) if transforms else []
+         )
+         # Cache transformed sources to avoid re-running the transform
+-        # pipeline on every ``get_source`` call.
+-        self._source_cache: dict[str, str] = {}
++        # pipeline on every ``get_source`` call. Store the raw source
++        # alongside the transformed value so dict mutations invalidate it.
++        self._source_cache: dict[str, tuple[str, str]] = {}
+ 
+     def _unpack_entry(
+         self, entry: "str | tuple[str, dict[str, t.Any]]"
+@@ -483,13 +484,20 @@ class DictLoader(BaseLoader):
+         Results are cached so that the transform pipeline is only
+         executed once per template name.
+         """
+-        if template not in self._source_cache:
+-            entry = self.mapping[template]
+-            source, _ = self._unpack_entry(entry)
++        entry = self.mapping[template]
++        source, _ = self._unpack_entry(entry)
++        cached = self._source_cache.get(template)
++
++        if cached is None or cached[0] != source:
++            transformed = source
++
+             for transform in self.transforms:
+-                source = transform(template, source)
+-            self._source_cache[template] = source
+-        return self._source_cache[template]
++                transformed = transform(template, transformed)
++
++            cached = (source, transformed)
++            self._source_cache[template] = cached
++
++        return cached[1]
+ 
+     def get_source(
+         self, environment: "Environment", template: str
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### 💬 Copilot
+
+**Fixed.** `DictLoader` now notices when its backing dict entry changes and refreshes the cached template source instead of serving the stale first version forever.
+
+The patch is limited to `src/jinja2/loaders.py`: the transformed-source cache now stores the original raw source alongside the transformed value, and invalidates itself when that source changes.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
