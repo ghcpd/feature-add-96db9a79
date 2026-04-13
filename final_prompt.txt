@@ -1,0 +1,71 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant code and tests, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/jinja
+- Local repo: /tmp/bugbash_feature-add-96db9a79_gpt-5.4_51xpij_u/repo  (read & edit files here)
+- Docker container: bugbash-7e89ff04  (test here, repo mounted at /repo)
+
+## Problem Statement
+## DictLoader ignores template changes after first load
+
+I just upgraded Jinja2 to the latest version and noticed that when I modify a template in my DictLoader mapping after the first render, the changes are completely ignored. The old output keeps coming back no matter what I do.
+
+Here's what I'm seeing:
+
+```python
+from jinja2 import Environment, DictLoader
+
+templates = {"greeting": "Hello {{ name }}"}
+env = Environment(loader=DictLoader(templates))
+
+print(env.get_template("greeting").render(name="World"))
+# Output: Hello World  (correct)
+
+templates["greeting"] = "Hi {{ name }}!"
+print(env.get_template("greeting").render(name="World"))
+# Output: Hello World  (WRONG — should be "Hi World!")
+```
+
+I expected the second render to pick up the changed template source, since that's how DictLoader has always worked for me — you can update the dict and the next `get_template()` call reflects it. Now it seems like the first version is permanently "stuck".
+
+I tried setting `cache_size=0` on the Environment and that seems to work around the issue, but obviously that's not ideal for performance. I also tried creating a brand new DictLoader each time, which works but defeats the purpose.
+
+This is really breaking my development workflow where I dynamically update templates and expect the changes to be picked up. It used to work fine in the previous version.
+
+Maybe something changed in how template caching or reloading works? Or maybe there's some new internal cache that doesn't know about dict mutations? I'm on Python 3.10 on Linux if that matters.
+
+Any help appreciated — this is a blocker for us.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-7e89ff04 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-add-96db9a79_gpt-5.4_51xpij_u/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-7e89ff04 bash -c "cd /repo && python3 -m pytest tests/test_loader.py::TestLoaders::test_dict_loader_cache_invalidates -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the local repo at /tmp/bugbash_feature-add-96db9a79_gpt-5.4_51xpij_u/repo.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Write a Verification Test**: Write a small focused test that reproduces the bug.
+   - The test should FAIL on the current code and PASS after your fix.
+   - Run the test to confirm it fails.
+4. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-add-96db9a79_gpt-5.4_51xpij_u/repo.
+5. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-7e89ff04 bash -c "cd /repo && python3 -m pytest tests/test_loader.py::TestLoaders::test_dict_loader_cache_invalidates -xvs"
+6. **Iterate** until all tests pass.
+7. **Remove Your Verification Test**: Revert ALL test changes.
+   Use `git checkout -- <test_file>` in /tmp/bugbash_feature-add-96db9a79_gpt-5.4_51xpij_u/repo to revert each test file.
+8. **Final Patch**: Run `cd /tmp/bugbash_feature-add-96db9a79_gpt-5.4_51xpij_u/repo && git diff` to output the final patch
+   (bug fix only, no test additions).
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- The verification test is for development only — remove it before the final patch.
+- Ensure ALL existing tests still pass.

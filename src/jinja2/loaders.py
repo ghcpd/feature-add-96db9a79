@@ -465,9 +465,9 @@ class DictLoader(BaseLoader):
         self.transforms: list[t.Callable[[str, str], str]] = (
             list(transforms) if transforms else []
         )
-        # Cache transformed sources to avoid re-running the transform
-        # pipeline on every ``get_source`` call.
-        self._source_cache: dict[str, str] = {}
+        # Cache transformed sources keyed by the raw template source so
+        # mapping mutations invalidate previously transformed content.
+        self._source_cache: dict[str, tuple[str, str]] = {}
 
     def _unpack_entry(
         self, entry: "str | tuple[str, dict[str, t.Any]]"
@@ -480,23 +480,33 @@ class DictLoader(BaseLoader):
     def _get_transformed_source(self, template: str) -> str:
         """Return the (possibly transformed) source for *template*.
 
-        Results are cached so that the transform pipeline is only
-        executed once per template name.
+        Results are cached per template source so that the transform
+        pipeline only reruns after the mapping changes.
         """
-        if template not in self._source_cache:
-            entry = self.mapping[template]
-            source, _ = self._unpack_entry(entry)
+        entry = self.mapping[template]
+        source, _ = self._unpack_entry(entry)
+        raw_source = source
+        cached = self._source_cache.get(template)
+
+        if cached is None or cached[0] != raw_source:
             for transform in self.transforms:
                 source = transform(template, source)
-            self._source_cache[template] = source
-        return self._source_cache[template]
+            self._source_cache[template] = (raw_source, source)
+
+        return self._source_cache[template][1]
 
     def get_source(
         self, environment: "Environment", template: str
     ) -> tuple[str, None, t.Callable[[], bool]]:
         if template in self.mapping:
+            current_source, _ = self._unpack_entry(self.mapping[template])
             source = self._get_transformed_source(template)
-            return source, None, lambda: source == self._get_transformed_source(template)
+            return (
+                source,
+                None,
+                lambda: template in self.mapping
+                and self._unpack_entry(self.mapping[template])[0] == current_source,
+            )
         raise TemplateNotFound(template)
 
     def get_template_metadata(self, template: str) -> "dict[str, t.Any]":
